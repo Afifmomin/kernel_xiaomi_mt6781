@@ -385,11 +385,21 @@ static int axiDmaSetup(struct platform_device *pdev,
 	ret = _init_resv_mem(pdev);
 	if (ret)
 		goto exit;
-	ret = of_reserved_mem_device_init(&pdev->dev);
-	if (ret) {
-		DBGLOG(INIT, ERROR, "of_reserved_mem_device_init failed(%d).\n",
-				ret);
-		goto exit;
+	/*
+	 * of_platform_device_create_pdata() already calls
+	 * of_reserved_mem_device_init_by_idx(), so a second init returns
+	 * -EBUSY when the coherent DMA pool is already attached.
+	 */
+	if (!pdev->dev.dma_mem) {
+		ret = of_reserved_mem_device_init(&pdev->dev);
+		if (ret == -EBUSY) {
+			ret = 0;
+		} else if (ret) {
+			DBGLOG(INIT, ERROR,
+			       "of_reserved_mem_device_init failed(%d).\n",
+			       ret);
+			goto exit;
+		}
 	}
 #else
 	ret = of_dma_configure(&pdev->dev, pdev->dev.of_node, true);
