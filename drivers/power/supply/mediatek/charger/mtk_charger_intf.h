@@ -723,6 +723,7 @@ bool __attribute__((weak)) is_usb_rdy(void)
 	pr_info("%s is not defined\n", __func__);
 	return false;
 }
+#endif
 
 /* procfs */
 #define PROC_FOPS_RW(name)						\
