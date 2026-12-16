@@ -14,6 +14,7 @@
 #include <linux/mm.h>
 #include <linux/log2.h>
 #include <linux/delay.h>
+#include <linux/freezer.h>
 #include <linux/cpu.h>
 #include <asm/page.h>
 #include <linux/debugfs.h>
@@ -215,8 +216,11 @@ int teei_log_fn(void *work)
 		if (switch_input_index == switch_output_index) {
 			retVal = wait_for_completion_interruptible(
 							&teei_log_comp);
-			if (retVal != 0)
+			if (retVal != 0) {
+				try_to_freeze();
+				msleep(20);
 				continue;
+			}
 		}
 
 #ifdef CONFIG_MICROTRUST_TZ_LOG
